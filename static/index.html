@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width,initial-scale=1">
+	<title>Audio Retarget</title>
+	<style>
+		:root {
+			color-scheme: dark;
+			--bg: #10151d;
+			--panel: #19222e;
+			--line: #334256;
+			--text: #edf3fa;
+			--muted: #aab9ca;
+			--accent: #78e5bc
+		}
+
+		* {
+			box-sizing: border-box
+		}
+
+		body {
+			margin: 0;
+			background: var(--bg);
+			color: var(--text);
+			font: 15px/1.55 system-ui, sans-serif
+		}
+
+		main {
+			max-width: 800px;
+			margin: auto;
+			padding: 46px 22px
+		}
+
+		header {
+			margin-bottom: 26px
+		}
+
+		h1 {
+			font-size: 38px;
+			letter-spacing: -1.8px;
+			margin: 0
+		}
+
+		h2 {
+			font-size: 17px;
+			margin: 0 0 14px
+		}
+
+		p {
+			color: var(--muted);
+			margin: 8px 0 16px
+		}
+
+		.tag {
+			font-size: 11px;
+			font-weight: 700;
+			letter-spacing: 2px;
+			text-transform: uppercase;
+			color: var(--accent)
+		}
+
+		section,
+		form {
+			background: var(--panel);
+			border: 1px solid var(--line);
+			border-radius: 14px;
+			padding: 24px;
+			margin-bottom: 16px
+		}
+
+		label {
+			display: block;
+			font-weight: 600;
+			margin: 12px 0 5px
+		}
+
+		input,
+		select,
+		button,
+		a.button {
+			font: inherit
+		}
+
+		input:not([type=checkbox]),
+		select {
+			width: 100%;
+			padding: 12px;
+			color: var(--text);
+			background: var(--bg);
+			border: 1px solid var(--line);
+			border-radius: 8px
+		}
+
+		input[type=file] {
+			border: 1px dashed var(--line);
+			padding: 22px 12px
+		}
+
+		input:focus,
+		select:focus,
+		button:focus-visible,
+		a:focus-visible {
+			outline: 2px solid var(--accent);
+			outline-offset: 2px
+		}
+
+		audio {
+			width: 100%;
+			margin-top: 12px
+		}
+
+		small {
+			display: block;
+			color: var(--muted);
+			margin-top: 5px
+		}
+
+		.row {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: 16px
+		}
+
+		.check {
+			font-weight: 400;
+			display: flex;
+			gap: 8px;
+			align-items: center
+		}
+
+		button,
+		a.button {
+			border: 0;
+			background: var(--accent);
+			color: #10241e;
+			border-radius: 8px;
+			padding: 12px 18px;
+			font-weight: 700;
+			cursor: pointer;
+			text-decoration: none;
+			display: inline-block
+		}
+
+		button:disabled {
+			opacity: .5;
+			cursor: wait
+		}
+
+		.secondary {
+			color: var(--text);
+			background: #334256
+		}
+
+		#submit {
+			width: 100%;
+			margin-top: 20px
+		}
+
+		.actions {
+			display: flex;
+			gap: 10px;
+			flex-wrap: wrap;
+			margin-top: 14px
+		}
+
+		.metrics {
+			display: grid;
+			grid-template-columns: repeat(3, 1fr);
+			gap: 12px;
+			margin: 12px 0
+		}
+
+		.metrics div {
+			background: var(--bg);
+			padding: 12px;
+			border-radius: 8px
+		}
+
+		.metrics strong {
+			font-size: 23px;
+			display: block;
+			font-variant-numeric: tabular-nums
+		}
+
+		.error {
+			color: #ffb5b5;
+			white-space: pre-wrap;
+			overflow-wrap: anywhere
+		}
+
+		.spinner {
+			width: 16px;
+			height: 16px;
+			display: inline-block;
+			vertical-align: middle;
+			border: 2px solid var(--line);
+			border-top-color: var(--accent);
+			border-radius: 50%;
+			animation: spin 1s linear infinite;
+			margin-right: 10px
+		}
+
+		@keyframes spin {
+			to {
+				transform: rotate(360deg)
+			}
+		}
+
+		[hidden] {
+			display: none !important
+		}
+
+		@media(max-width:540px) {
+
+			.row,
+			.metrics {
+				grid-template-columns: 1fr
+			}
+
+			main {
+				padding: 22px 12px
+			}
+
+			section,
+			form {
+				padding: 16px
+			}
+		}
+	</style>
+</head>
+
+<body>
+	<main>
+		<header>
+			<div class="tag">Local audio tools / 01</div>
+			<h1>Audio Retarget</h1>
+			<p>Extend music using automatically detected musical loop points. Keep the original tempo and pitch.</p>
+		</header>
+		<form id="form">
+			<h2>1 · Source audio</h2><label for="audio">Choose an audio file</label><input id="audio" name="audio"
+				type="file" accept="audio/*,.flac,.wav,.mp3,.m4a,.ogg,.opus,.aac,.aiff,.wma" required><small>Up to 150
+				MB and 10 minutes. Best suited to music with repeating sections.</small><audio id="preview" controls
+				hidden></audio>
+			<p id="sourceInfo" aria-live="polite"></p>
+			<h2>2 · Target and export</h2>
+			<div class="row">
+				<div><label for="target">Target duration</label><input id="target" placeholder="03:00 or 180"
+						value="03:00" required><small>Seconds, MM:SS or HH:MM:SS. Maximum 30 minutes.</small></div>
+				<div><label for="format">Output format</label><select id="format" name="format">
+						<option value="wav">WAV · lossless PCM</option>
+						<option value="flac">FLAC · lossless compressed</option>
+						<option value="mp3">MP3 · 320 kbps</option>
+					</select></div>
+			</div><label for="ending">Ending</label><select id="ending" name="ending">
+				<option value="exact">Exact target · fade out</option>
+				<option value="outro">Keep original ending · at least target</option>
+			</select><small id="endingHint">The original introduction is retained, and the music fades out at the target
+				time.</small>
+			<div id="fadeRow"><label for="fade">Fade-out (seconds)</label><input id="fade" name="fade" type="number"
+					value="5" min="0" max="20" step="0.1"></div><label class="check"><input id="brute" type="checkbox">
+				Thorough loop search (slower)</label><button id="submit" type="submit">Generate extended audio</button>
+			<p class="error" id="formError" role="alert" hidden></p>
+		</form>
+		<section id="progress" hidden aria-live="polite">
+			<h2>Processing</h2>
+			<div><span class="spinner"></span><span id="stage">Uploading audio…</span></div>
+			<p>Analysis and rendering run on your server. Keep this page open.</p>
+		</section>
+		<section id="result" hidden>
+			<h2>3 · Your extended audio</h2>
+			<div class="metrics">
+				<div><small>Original</small><strong id="original"></strong></div>
+				<div><small>Requested</small><strong id="requested"></strong></div>
+				<div><small>Actual</small><strong id="actual"></strong></div>
+			</div><audio id="player" controls preload="metadata"></audio>
+			<div class="actions"><a id="download" class="button">Download audio</a><button class="secondary"
+					type="button" id="remove">Delete result</button></div><small>Temporary results expire after one hour
+				of inactivity; container recreation clears all jobs.</small>
+		</section>
+		<p>Self-hosted · PyMusicLooper + FFmpeg · no cloud processing</p>
+	</main>
+	<script>
+		const $ = id => document.getElementById(id); let previewURL, sourceDuration, currentJob;
+		const clock = s => { let m = Math.floor(s / 60); return `${m}:${(s - m * 60).toFixed(2).padStart(5, '0')}` };
+		function parseDuration(s) { s = s.trim(); if (!/^\d+(?::\d{1,2}){0,2}(?:\.\d+)?$/.test(s)) throw Error('Enter seconds or a duration such as 03:15.'); const parts = s.split(':').map(Number); if (parts.length > 1 && parts.slice(1).some(n => n >= 60)) throw Error('Minutes and seconds must be below 60 in colon notation.'); return parts.reduce((a, b) => a * 60 + b, 0) }
+		$('audio').onchange = () => { if (previewURL) URL.revokeObjectURL(previewURL); sourceDuration = undefined; $('sourceInfo').textContent = ''; const f = $('audio').files[0]; $('preview').hidden = !f; if (f) { previewURL = URL.createObjectURL(f); $('preview').src = previewURL; } };
+		$('preview').onloadedmetadata = () => { sourceDuration = $('preview').duration; if (Number.isFinite(sourceDuration)) { $('sourceInfo').textContent = 'Original duration: ' + clock(sourceDuration); } };
+		$('ending').onchange = () => { let exact = $('ending').value === 'exact'; $('fadeRow').hidden = !exact; $('endingHint').textContent = exact ? 'The original introduction is retained, and the music fades out at the target time.' : 'Retains the original outro using whole repetitions; actual duration may exceed the target.' };
+		function error(msg) { $('formError').textContent = msg; $('formError').hidden = false; $('progress').hidden = true; $('submit').disabled = false; }
+		async function json(r) { let data; try { data = await r.json() } catch { throw Error('Server returned HTTP ' + r.status) } if (!r.ok) throw Error(data.error || ('HTTP ' + r.status)); return data; }
+		$('form').onsubmit = async e => { e.preventDefault(); $('formError').hidden = true; try { const seconds = parseDuration($('target').value); if (seconds < 2 || seconds > 1800) throw Error('Target must be between 2 seconds and 30 minutes.'); if (Number.isFinite(sourceDuration) && seconds <= sourceDuration) throw Error('Target must be longer than the original audio.'); if ($('audio').files[0].size > 150 * 1024 * 1024) throw Error('File exceeds 150 MB.'); const data = new FormData(e.target); data.set('duration', seconds); data.set('brute', $('brute').checked ? 'true' : 'false'); $('submit').disabled = true; $('progress').hidden = false; $('stage').textContent = 'Uploading audio…'; $('result').hidden = true; $('player').removeAttribute('src'); $('player').load(); const job = await json(await fetch('/api/jobs', { method: 'POST', body: data })); currentJob = job.id; sessionStorage.setItem('retargetJob', currentJob); poll(currentJob); } catch (err) { error(err.message) } };
+		async function poll(id, failures = 0) { try { const job = await json(await fetch('/api/jobs/' + id, { cache: 'no-store' })); $('stage').textContent = job.stage; if (job.state === 'error') { sessionStorage.removeItem('retargetJob'); error(job.error); return; } if (job.state === 'done') { $('progress').hidden = true; $('submit').disabled = false; $('original').textContent = clock(job.original); $('requested').textContent = clock(job.target); $('actual').textContent = clock(job.actual); $('player').src = '/api/jobs/' + id + '/audio'; $('download').href = '/api/jobs/' + id + '/audio?download=1'; $('result').hidden = false; return; } setTimeout(() => poll(id), 1500); } catch (err) { if (failures < 3) { setTimeout(() => poll(id, failures + 1), 2500); } else { sessionStorage.removeItem('retargetJob'); error('Could not retrieve job: ' + err.message); } } }
+		$('remove').onclick = async () => { if (!currentJob) return; try { const r = await fetch('/api/jobs/' + currentJob, { method: 'DELETE' }); if (!r.ok && r.status !== 404) throw Error('Could not delete result.'); $('player').removeAttribute('src'); $('player').load(); $('result').hidden = true; sessionStorage.removeItem('retargetJob'); currentJob = undefined; } catch (err) { error(err.message) } };
+		if (sessionStorage.getItem('retargetJob')) { currentJob = sessionStorage.getItem('retargetJob'); $('submit').disabled = true; $('progress').hidden = false; poll(currentJob); }
+	</script>
+</body>
+
+</html>
